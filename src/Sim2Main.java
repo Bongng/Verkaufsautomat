@@ -1,0 +1,41 @@
+import domainLogic.Geschaeftslogik;
+import domainLogic.HerstellerImpl;
+import sim.Konsument;
+import sim.KuchenFactory;
+import sim.Produzent;
+import sim.SimBeobachter;
+import verwaltung.Hersteller;
+
+import java.util.List;
+
+public class Sim2Main {
+    public static void main(String[] args) {
+        if (args.length < 2) {
+            System.out.println("Verwendung: Sim2Main <kapazitaet> <anzahlThreads>");
+            return;
+        }
+
+        int kapazitaet;
+        int n;
+        try {
+            kapazitaet = Integer.parseInt(args[0]);
+            n = Integer.parseInt(args[1]);
+        } catch (NumberFormatException e) {
+            System.out.println("Argumente muessen Zahlen sein.");
+            return;
+        }
+
+        Geschaeftslogik g = new Geschaeftslogik(kapazitaet);
+        g.addHersteller("Alice");
+        g.addHersteller("Bob");
+        List<Hersteller> hersteller = List.of(new HerstellerImpl("Alice"), new HerstellerImpl("Bob"));
+
+        g.addObserver(new SimBeobachter(g));
+        KuchenFactory factory = new KuchenFactory(hersteller);
+
+        for (int i = 1; i <= n; i++) {
+            new Thread(new Produzent(g, factory, "Produzent-" + i)).start();
+            new Thread(new Konsument(g, "Konsument-" + i)).start();
+        }
+    }
+}
